@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Register - ProLynk{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white text-center py-3">
+                <h4><i class="fas fa-user-plus"></i> Join ProLynk</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Create Account</button>
+                </form>
+                <hr>
+                <p class="text-center">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var roleField = document.getElementById('id_role');
+        var skillsField = document.getElementById('id_skills');
+
+        if (!roleField || !skillsField) {
+            return;
+        }
+
+        function getWrapper(element) {
+            return element.closest('.mb-3') || element.closest('.form-group') || element.parentElement;
+        }
+
+        function toggleSkills() {
+            var wrapper = getWrapper(skillsField);
+            if (roleField.value === 'worker') {
+                if (wrapper) wrapper.style.display = '';
+                skillsField.required = true;
+            } else {
+                if (wrapper) wrapper.style.display = 'none';
+                skillsField.required = false;
+                Array.from(skillsField.options).forEach(function(option) {
+                    option.selected = false;
+                });
+            }
+        }
+
+        roleField.addEventListener('change', toggleSkills);
+        toggleSkills();
+    });
+</script>
+{% endblock %}
